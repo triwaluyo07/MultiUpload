@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Masuk ke Multi Upload</title>
+  <meta name="description" content="Masukkan PIN untuk membuka Multi Upload dari HP." />
+  <link href="https://api.fontshare.com/v2/css?f[]=chillax@500,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=6" />
+</head>
+<body>
+  <main class="login">
+    <form class="card" id="loginForm">
+      <h1>Masuk</h1>
+      <p>Masukkan PIN yang Anda atur di PC.</p>
+      <label>PIN
+        <input id="pin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" minlength="6" maxlength="12" required autofocus />
+      </label>
+      <div class="err" id="err" role="alert"></div>
+      <button type="submit" class="primary" id="go">Masuk</button>
+    </form>
+  </main>
+  <script>
+    const form = document.getElementById('loginForm');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('go');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: document.getElementById('pin').value }) });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Gagal masuk.');
+        location.href = '/';
+      } catch (err) {
+        document.getElementById('err').textContent = err.message;
+        document.getElementById('pin').select();
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

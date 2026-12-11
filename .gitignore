@@ -1,0 +1,11 @@
+# Rahasia & data pribadi: kunci akun, PIN, jadwal, video. JANGAN pernah di-upload.
+data/
+*.log
+.env
+
+# Bisa dibuat ulang dengan "npm install"
+node_modules/
+
+# Catatan kerja desain & pengaturan Claude
+.hallmark/
+.claude/

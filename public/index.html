@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Multi Upload Shorts</title>
+  <meta name="description" content="Unggah satu video ke YouTube Shorts, Instagram Reels dan TikTok, langsung atau terjadwal." />
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link href="https://api.fontshare.com/v2/css?f[]=chillax@500,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=10" />
+</head>
+<body>
+  <header>
+    <a class="brand" href="#dashboard" aria-label="Multi Upload, buka Dashboard">Multi Upload <span>Shorts, Reels dan TikTok</span></a>
+    <nav>
+      <a href="#dashboard" data-tab="dashboard">Dashboard</a>
+      <a href="#new" data-tab="new">Buat Postingan</a>
+      <a href="#queue" data-tab="queue">Jadwal <b id="queueCount"></b></a>
+      <a href="#settings" data-tab="settings">Akun &amp; Pengaturan</a>
+    </nav>
+  </header>
+
+
+  <div class="garden" aria-hidden="true">
+    <svg viewBox="0 0 1440 160" preserveAspectRatio="xMidYMax slice" focusable="false">
+      <defs>
+        <g id="hum-d"><rect style="fill: var(--color-mint-deep)" x="-1.6" y="-62" width="3.2" height="64" rx="1.6"/><ellipse style="fill: var(--color-mint-deep)" cx="7" cy="-28" rx="8" ry="3.4" transform="rotate(-28 7 -28)"/><g style="fill: currentColor"><circle cx="0" cy="-72" r="8.5"/><circle cx="9.5" cy="-65" r="8.5"/><circle cx="5.9" cy="-54" r="8.5"/><circle cx="-5.9" cy="-54" r="8.5"/><circle cx="-9.5" cy="-65" r="8.5"/></g><circle style="fill: var(--heart, var(--color-accent))" cx="0" cy="-62" r="5.5"/></g>
+        <g id="hum-t"><rect style="fill: var(--color-mint-deep)" x="-1.6" y="-56" width="3.2" height="58" rx="1.6"/><ellipse style="fill: var(--color-mint-deep)" cx="-7" cy="-22" rx="8" ry="3.4" transform="rotate(30 -7 -22)"/><path style="fill: currentColor" d="M-10 -66 Q-11 -82 -5 -79 L0 -86 L5 -79 Q11 -82 10 -66 Q10 -54 0 -54 Q-10 -54 -10 -66Z"/></g>
+      </defs>
+      <path class="hill-1" d="M0 96 C160 70 300 74 460 92 S760 116 920 90 S1260 66 1440 88 V160 H0Z"/>
+      <path class="hill-2" d="M0 120 C200 104 360 108 560 122 S900 134 1080 116 S1340 104 1440 114 V160 H0Z"/>
+      <g transform="translate(40 142) scale(0.9)"><use href="#hum-d" class="c-coral" style="animation-delay:-0s"/></g><g transform="translate(120 142) scale(1.15)"><use href="#hum-t" class="c-pear" style="animation-delay:-1.2s"/></g><g transform="translate(205 142) scale(0.75)"><use href="#hum-d" class="c-blue" style="animation-delay:-2.1s"/></g><g transform="translate(290 142) scale(1.05)"><use href="#hum-d" class="c-pear" style="animation-delay:-0.6s"/></g><g transform="translate(370 142) scale(0.85)"><use href="#hum-t" class="c-coral" style="animation-delay:-1.8s"/></g><g transform="translate(455 142) scale(1.2)"><use href="#hum-d" class="c-mint" style="animation-delay:-0.3s"/></g><g transform="translate(540 142) scale(0.8)"><use href="#hum-t" class="c-blue" style="animation-delay:-2.4s"/></g><g transform="translate(625 142) scale(1)"><use href="#hum-d" class="c-coral" style="animation-delay:-1s"/></g><g transform="translate(718 142) scale(1.1)"><use href="#hum-d" class="c-mint" style="animation-delay:-1.1s"/></g><g transform="translate(810 142) scale(0.9)"><use href="#hum-t" class="c-pear" style="animation-delay:-0.2s"/></g><g transform="translate(890 142) scale(1.1)"><use href="#hum-d" class="c-blue" style="animation-delay:-1.6s"/></g><g transform="translate(975 142) scale(0.8)"><use href="#hum-d" class="c-pear" style="animation-delay:-2.6s"/></g><g transform="translate(1060 142) scale(1.2)"><use href="#hum-t" class="c-coral" style="animation-delay:-0.9s"/></g><g transform="translate(1145 142) scale(0.9)"><use href="#hum-d" class="c-mint" style="animation-delay:-2s"/></g><g transform="translate(1230 142) scale(1.05)"><use href="#hum-t" class="c-blue" style="animation-delay:-0.4s"/></g><g transform="translate(1315 142) scale(0.8)"><use href="#hum-d" class="c-coral" style="animation-delay:-1.4s"/></g><g transform="translate(1400 142) scale(1.15)"><use href="#hum-d" class="c-pear" style="animation-delay:-2.2s"/></g>
+      <path class="soil" d="M0 140 C120 136 220 144 360 139 S640 135 780 141 S1080 145 1220 138 S1380 137 1440 141 V160 H0Z"/>
+    </svg>
+  </div>
+
+  <div id="toast"></div>
+
+  <main>
+    <!-- ================= DASHBOARD ================= -->
+    <section id="tab-dashboard" class="tab dash" hidden>
+      <div class="pixel">
+        <div class="pixel-scene" id="pixelScene" aria-hidden="true"></div>
+        <p class="pixel-say" id="pixelSay" aria-live="polite"></p>
+      </div>
+      <div class="dash-grid">
+        <div class="card dash-todo">
+          <h2>Perlu tindakan</h2>
+          <ul class="todo" id="dashTodo"></ul>
+        </div>
+        <div class="card dash-next">
+          <h2>Tayang berikutnya</h2>
+          <div id="dashNext"></div>
+        </div>
+        <div class="card dash-week">
+          <div class="week-head">
+            <h2>7 hari ke depan</h2>
+            <p class="streak" id="dashStreak"></p>
+          </div>
+          <ol class="week" id="dashWeek"></ol>
+        </div>
+        <div class="card dash-acc">
+          <h2>Kesehatan akun</h2>
+          <ul class="acc" id="dashAccounts"></ul>
+        </div>
+        <div class="card dash-recent">
+          <h2>Riwayat singkat</h2>
+          <ul class="recent" id="dashRecent"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= BUAT POSTINGAN ================= -->
+    <section id="tab-new" class="tab">
+      <form id="postForm" class="grid">
+        <div class="card">
+          <h2>1. Video</h2>
+          <label class="drop" id="drop">
+            <input type="file" name="video" id="videoInput" accept="video/*" hidden />
+            <div id="dropText">Klik atau seret video ke sini<br /><small>MP4 vertikal 9:16 disarankan</small></div>
+            <video id="preview" controls muted hidden></video>
+          </label>
+          <div id="videoInfo" class="muted"></div>
+
+          <h2 class="mt">Cover <small class="muted">(opsional)</small></h2>
+          <label class="drop cover-drop" id="coverDrop">
+            <input type="file" name="cover" id="coverInput" accept="image/jpeg,image/png,image/webp" hidden />
+            <div id="coverText">Klik atau seret gambar cover<br /><small>JPG/PNG, vertikal 1080×1920</small></div>
+            <img id="coverPreview" src="data:," width="1080" height="1920" hidden alt="Cover" />
+          </label>
+          <div class="row" id="coverActions" hidden>
+            <button type="button" class="ghost" id="coverRemove">Hapus cover</button>
+          </div>
+          <label class="check mt"><input type="checkbox" id="coverInVideo" checked /> Sisipkan cover sebagai frame pertama untuk TikTok &amp; Instagram</label>
+          <p class="muted small">YouTube memasang cover langsung sebagai thumbnail. TikTok &amp; Instagram (lewat API) hanya bisa memilih cover dari frame video, jadi gambar cover disisipkan sebagai 1 frame di awal video (tidak terlihat saat diputar).</p>
+        </div>
+
+        <div class="card">
+          <h2>2. Platform &amp; Teks</h2>
+          <label>Hashtag <small>(ditambahkan ke semua platform)</small>
+            <input name="hashtags" placeholder="#animasi #kartun #lucu" />
+          </label>
+
+          <div class="pfbox yt" data-pf="youtube">
+            <label class="pfhead"><input type="checkbox" name="pf" value="youtube" checked /> YouTube Shorts <em data-acc="youtube"></em></label>
+            <div class="pfbody">
+              <label>Judul <small class="cnt" data-for="ytTitle" data-max="100"></small>
+                <input name="ytTitle" maxlength="100" placeholder="Contoh: Kucing ninja vs tikus robot" />
+              </label>
+              <label>Deskripsi <small class="cnt" data-for="ytDescription" data-max="5000"></small>
+                <textarea name="ytDescription" rows="3" maxlength="4900" placeholder="Deskripsi video YouTube…"></textarea>
+              </label>
+            </div>
+          </div>
+
+          <div class="pfbox ig" data-pf="instagram">
+            <label class="pfhead"><input type="checkbox" name="pf" value="instagram" checked /> Instagram Reels <em data-acc="instagram"></em></label>
+            <div class="pfbody">
+              <label>Caption <small class="cnt" data-for="igCaption" data-max="2200"></small>
+                <textarea name="igCaption" rows="3" placeholder="Caption Instagram…"></textarea>
+              </label>
+            </div>
+          </div>
+
+          <div class="pfbox tt" data-pf="tiktok">
+            <label class="pfhead"><input type="checkbox" name="pf" value="tiktok" /> TikTok <small>(centang = kirim ke notifikasi TikTok di HP)</small> <em data-acc="tiktok"></em></label>
+            <div class="pfbody">
+              <label>Judul / Caption <small class="cnt" data-for="ttCaption" data-max="2200"></small>
+                <textarea name="ttCaption" rows="3" placeholder="Judul TikTok…"></textarea>
+              </label>
+              <div class="row">
+                <button type="button" class="ghost small-btn" id="copyTt">Salin caption TikTok</button>
+                <a class="btn small-btn" href="https://www.tiktok.com/tiktokstudio/upload" target="_blank" rel="noopener">Buka TikTok Studio</a>
+              </div>
+              <p class="muted small">Agar terbit otomatis: salin caption, buka TikTok Studio, unggah video yang sama, tempel caption, pilih cover, lalu klik <b>Jadwalkan</b>.</p>
+            </div>
+          </div>
+          <button type="button" class="ghost small-btn" id="copyYt">Pakai judul YouTube untuk semua</button>
+        </div>
+
+        <div class="card">
+          <h2>3. Waktu</h2>
+          <div class="when">
+            <label><input type="radio" name="when" value="now" checked /> Posting sekarang</label>
+            <label><input type="radio" name="when" value="later" /> Jadwalkan</label>
+          </div>
+          <div id="scheduleBox" hidden>
+            <input type="datetime-local" id="scheduledAt" />
+            <div class="quick" id="quickSlots"></div>
+          </div>
+
+          <button type="submit" class="primary" id="submitBtn">Kirim ke Semua Platform</button>
+          <div id="uploadProgress" class="muted"></div>
+        </div>
+      </form>
+    </section>
+
+    <!-- ================= JADWAL ================= -->
+    <section id="tab-queue" class="tab" hidden>
+      <div class="filters">
+        <button data-filter="upcoming" class="active">Akan datang</button>
+        <button data-filter="history">Riwayat</button>
+        <button data-filter="all">Semua</button>
+      </div>
+      <div id="queueList"></div>
+    </section>
+
+    <!-- ================= PENGATURAN ================= -->
+    <section id="tab-settings" class="tab" hidden>
+      <div class="grid">
+        <div class="card">
+          <h2 class="yt-h">YouTube Shorts</h2>
+          <div class="status" data-status="youtube"></div>
+          <label>Client ID <input id="ytClientId" /></label>
+          <label>Client Secret <input id="ytClientSecret" type="password" autocomplete="new-password" placeholder="(tersimpan)" /></label>
+          <label>Privasi
+            <select id="ytPrivacy">
+              <option value="public">Publik</option>
+              <option value="unlisted">Tidak publik (unlisted)</option>
+              <option value="private">Pribadi</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" id="ytKids" /> Konten dibuat untuk anak-anak (made for kids)</label>
+          <div class="row">
+            <button class="primary" data-save="youtube">Simpan</button>
+            <a class="btn" href="/auth/youtube">Hubungkan akun</a>
+            <button class="ghost" data-disconnect="youtube">Putuskan</button>
+          </div>
+          <p class="muted">Redirect URI untuk Google Cloud: <code class="redir" data-path="/auth/youtube/callback"></code></p>
+        </div>
+
+        <div class="card">
+          <h2 class="ig-h">Instagram Reels</h2>
+          <div class="status" data-status="instagram"></div>
+          <label>Access Token <small>(diawali IGAA… atau EAA…)</small>
+            <input id="igToken" type="password" autocomplete="new-password" placeholder="IGAA… / EAA…" />
+          </label>
+          <label>Instagram Account ID <small>(opsional, isi hanya jika diminta)</small>
+            <input id="igAccountId" placeholder="contoh: 17841400000000000" />
+          </label>
+          <label class="check"><input type="checkbox" id="igFeed" /> Tampilkan juga di feed profil</label>
+          <div class="row">
+            <button class="primary" id="igConnect">Hubungkan</button>
+            <button class="ghost" data-disconnect="instagram">Putuskan</button>
+          </div>
+          <p class="muted">Akun harus Instagram Profesional (Creator/Bisnis). Token diperpanjang otomatis.</p>
+        </div>
+
+        <div class="card">
+          <h2 class="tt-h">TikTok</h2>
+          <div class="status" data-status="tiktok"></div>
+          <label>Client Key <input id="ttClientKey" /></label>
+          <label>Client Secret <input id="ttClientSecret" type="password" autocomplete="new-password" placeholder="(tersimpan)" /></label>
+          <label>Mode
+            <select id="ttMode">
+              <option value="direct">Langsung terbit (Direct Post)</option>
+              <option value="inbox">Kirim ke draf TikTok (selesaikan di HP)</option>
+            </select>
+          </label>
+          <label>Privasi (mode langsung)
+            <select id="ttPrivacy">
+              <option value="PUBLIC_TO_EVERYONE">Publik</option>
+              <option value="FOLLOWER_OF_CREATOR">Pengikut</option>
+              <option value="MUTUAL_FOLLOW_FRIENDS">Teman</option>
+              <option value="SELF_ONLY">Hanya saya</option>
+            </select>
+          </label>
+          <div class="row">
+            <button class="primary" data-save="tiktok">Simpan</button>
+            <a class="btn" href="/auth/tiktok">Hubungkan akun</a>
+            <button class="ghost" data-disconnect="tiktok">Putuskan</button>
+          </div>
+          <p class="muted">Redirect URI untuk TikTok: <code class="redir" data-path="/auth/tiktok/callback"></code><br />
+            Aplikasi TikTok yang belum lolos audit hanya bisa memposting “Hanya saya”.</p>
+        </div>
+
+        <div class="card" id="remoteCard">
+          <h2>Akses dari HP</h2>
+          <div class="status" id="remoteStatus"></div>
+          <p class="muted">Buka salah satu alamat ini di browser HP yang tersambung ke Wi-Fi yang sama (atau ke Tailscale):</p>
+          <ul class="addr" id="remoteAddrs"></ul>
+          <form id="pinForm">
+            <label>PIN baru <small>(6 sampai 12 angka, untuk masuk dari HP)</small>
+              <input id="remotePin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6,12}" minlength="6" maxlength="12" autocomplete="new-password" required />
+            </label>
+            <div class="row">
+              <button type="submit" class="primary">Simpan PIN</button>
+              <button type="button" class="ghost" id="logoutAll">Keluarkan semua HP</button>
+            </div>
+          </form>
+          <p class="muted small">Dari HP, akun dan pengaturan tidak bisa diubah. Hubungkan akun dan ganti pengaturan dari PC ini.</p>
+        </div>
+
+        <div class="card">
+          <h2>Umum</h2>
+          <label>Alamat aplikasi (Base URL)
+            <input id="baseUrl" placeholder="http://localhost:3000" />
+          </label>
+          <p class="muted">Ganti ke alamat https (misalnya dari cloudflared) bila TikTok menolak alamat localhost. Lihat PANDUAN.md.</p>
+          <button class="primary" data-save="general">Simpan</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js?v=9"></script>
+</body>
+</html>

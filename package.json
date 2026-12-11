@@ -1,0 +1,14 @@
+{
+  "name": "multi-upload-shorts",
+  "version": "1.0.0",
+  "description": "Upload sekali ke YouTube Shorts, Instagram Reels, dan TikTok, lengkap dengan penjadwalan.",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "multer": "^2.0.2"
+  }
+}
