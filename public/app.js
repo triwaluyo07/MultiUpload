@@ -454,7 +454,7 @@ function renderPosts() {
       <div>
         <div class="time"><span class="state ${p.status}">${POST_STATE[p.status] || p.status}</span>
           ${d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</div>
-        <h3>${esc(p.title || p.originalName)}</h3>
+        <h3><button type="button" class="linkish" data-detail="${p.id}">${esc(p.title || p.originalName)}</button></h3>
         ${ptexts}
         ${p.hashtags ? `<div class="ptext">${esc(p.hashtags)}</div>` : ''}
         <div class="badges">${badges}</div>
@@ -582,6 +582,65 @@ function renderPixel() {
     : 'Santai dulu. Belum ada yang sedang diunggah.';
 }
 
+// ---------- Detail video (klik judul di Riwayat / Jadwal) ----------
+// Sama dengan src/text.js: teks platform, atau caption bersama, lalu hashtag.
+const joinText = (...parts) => parts.map((s) => (s || '').trim()).filter(Boolean).join('\n\n');
+function postTexts(p) {
+  const t = p.texts || {};
+  return {
+    youtube: { head: t.youtube?.title || p.title, body: joinText(t.youtube?.description ?? p.caption, p.hashtags) },
+    instagram: { body: joinText(t.instagram?.caption || p.caption, p.hashtags) },
+    tiktok: { body: joinText(t.tiktok?.caption || p.caption, p.hashtags) },
+  };
+}
+
+function showDetail(id) {
+  const p = posts.find((x) => x.id === id);
+  if (!p) return;
+  const tx = postTexts(p);
+  const blocks = Object.entries(p.platforms)
+    .filter(([, s]) => s.enabled)
+    .map(([n, s]) => {
+      const t = tx[n];
+      const link = s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">Buka di ${NAMES[n]}</a>` : `<span class="tile ${s.status}">${STATUS[s.status]}</span>`;
+      return `<section class="dt-block">
+        <div class="dt-head"><span class="mk">${{ youtube: 'YT', instagram: 'IG', tiktok: 'TT' }[n]}</span><b>${NAMES[n]}</b>${link}</div>
+        ${t.head ? `<p class="dt-title">${esc(t.head)}</p>` : ''}
+        <p class="dt-text">${t.body ? esc(t.body) : '<span class="muted">(deskripsi kosong)</span>'}</p>
+        ${t.body ? `<button type="button" class="small-btn" data-copy="${n}">Salin teks</button>` : ''}
+      </section>`;
+    })
+    .join('');
+  const when = new Date(p.scheduledAt);
+  $('#postDetail').innerHTML = `<div class="dt-top">
+      ${coverOf(p) ? `<img src="${coverOf(p)}" alt="" width="1080" height="1920" />` : ''}
+      <div><p class="muted">${fmtDay(when)}, ${fmtTime(when)}</p><h2 id="detailTitle">${esc(p.title || p.originalName)}</h2></div>
+    </div>${blocks}`;
+  $('#postDetail').dataset.id = id;
+  $('#postDialog').showModal();
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-detail]');
+  if (b) showDetail(b.dataset.detail);
+});
+$('#postDetail').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-copy]');
+  if (!b) return;
+  const p = posts.find((x) => x.id === $('#postDetail').dataset.id);
+  const t = postTexts(p)[b.dataset.copy];
+  try {
+    await navigator.clipboard.writeText(joinText(t.head, t.body));
+    toast('Teks disalin.', 's');
+  } catch {
+    toast('Gagal menyalin. Blok teksnya lalu salin manual.', 'e');
+  }
+});
+// Klik di luar kotak menutup jendela.
+$('#postDialog').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) e.currentTarget.close();
+});
+
 // ---------- Dashboard ----------
 const DAY = 864e5;
 const dayKey = (d) => new Date(d).toLocaleDateString('sv'); // YYYY-MM-DD menurut jam lokal
@@ -607,6 +666,9 @@ function relDay(d) {
   return diff === 0 ? 'Hari ini' : diff === 1 ? 'Besok' : diff === -1 ? 'Kemarin' : fmtDay(d);
 }
 
+// shortcut: tanda "Sudah" disimpan per browser, jadi HP dan PC terpisah; pindah ke server bila mengganggu.
+const ytCoverDone = () => JSON.parse(localStorage.getItem('ytCoverDone') || '[]');
+
 // A. Hal yang perlu Anda lakukan, dari status postingan dan akun.
 function todoItems() {
   const items = [];
@@ -615,6 +677,14 @@ function todoItems() {
       if (s.enabled && s.status === 'failed' && p.status !== 'processing')
         items.push({ tone: 'bad', text: `${NAMES[n]} gagal untuk “${esc(p.title)}”.`, act: `<button type="button" class="small-btn" data-act="retry" data-id="${p.id}">Coba lagi</button>` });
     }
+    // Tab Shorts YouTube memilih gambar sendiri; cover hanya bisa dipilih manual di YouTube.
+    const yt = p.platforms.youtube;
+    if (yt?.enabled && yt.status === 'done' && yt.remoteId && !ytCoverDone().includes(yt.remoteId) && Date.now() - new Date(yt.doneAt) < 3 * DAY)
+      items.push({
+        tone: 'warn',
+        text: `YouTube: pilih cover Shorts untuk “${esc(p.title)}”. Buka, klik Thumbnail, geser ke gambar paling kiri.`,
+        act: `<a class="btn small-btn" href="https://studio.youtube.com/video/${encodeURIComponent(yt.remoteId)}/edit" target="_blank" rel="noopener">Buka</a><button type="button" class="small-btn" data-act="ytcover" data-yt="${esc(yt.remoteId)}">Sudah</button>`,
+      });
     const tt = p.platforms.tiktok;
     if (tt?.enabled && tt.status === 'done' && !tt.url && Date.now() - new Date(tt.doneAt) < DAY)
       items.push({ tone: 'warn', text: `TikTok: “${esc(p.title)}” menunggu Anda posting dari notifikasi TikTok di HP.` });
@@ -648,7 +718,7 @@ function renderDashboard() {
   // A
   const todo = todoItems();
   $('#dashTodo').innerHTML = todo.length
-    ? todo.map((i) => `<li class="${i.tone}"><span>${i.text}</span>${i.act || ''}</li>`).join('')
+    ? todo.map((i) => `<li class="${i.tone}"><span>${i.text}</span>${i.act ? `<span class="acts">${i.act}</span>` : ''}</li>`).join('')
     : '<li class="ok"><span>Semua beres. Tidak ada yang perlu dilakukan.</span></li>';
 
   // B
@@ -707,13 +777,19 @@ function renderDashboard() {
             .filter(([, s]) => s.enabled)
             .map(([k, s]) => (s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${NAMES[k]}</a>` : `<span class="tile ${s.status}">${NAMES[k]}</span>`))
             .join('');
-          return `<li><span class="rd">${relDay(p.scheduledAt)}</span><span class="rt">${esc(p.title)}</span><span class="rl">${links}</span></li>`;
+          return `<li><span class="rd">${relDay(p.scheduledAt)}</span><button type="button" class="rt linkish" data-detail="${p.id}">${esc(p.title)}</button><span class="rl">${links}</span></li>`;
         })
         .join('')
     : '<li class="muted">Belum ada video yang terkirim.</li>';
 }
 
 $('#dashTodo').addEventListener('click', async (e) => {
+  const done = e.target.closest('button[data-act="ytcover"]');
+  if (done) {
+    localStorage.setItem('ytCoverDone', JSON.stringify([...ytCoverDone(), done.dataset.yt].slice(-50)));
+    renderDashboard();
+    return;
+  }
   const b = e.target.closest('button[data-act="retry"]');
   if (!b) return;
   b.disabled = true;

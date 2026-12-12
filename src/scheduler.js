@@ -29,11 +29,11 @@ function videoFiles(post) {
   return [post.filePath, post.coverVideoPath, `${base}-ig.mp4`, `${base}-ig540.mp4`].filter(Boolean);
 }
 
-// Untuk TikTok & Instagram: buat versi video dengan cover sebagai frame pertama (sekali per postingan).
+// Untuk semua platform (tab Shorts YouTube memakai frame video, bukan thumbnail): buat versi video dengan cover sebagai frame pertama (sekali per postingan).
 // Satu proses per postingan; dipakai bersama oleh IG & TikTok, dan bisa dimulai lebih awal untuk postingan terjadwal.
 const coverJobs = new Map();
 function needsCoverVideo(post) {
-  const needs = ['instagram', 'tiktok'].some((p) => post.platforms[p]?.enabled && post.platforms[p].status !== 'done');
+  const needs = ['youtube', 'instagram', 'tiktok'].some((p) => post.platforms[p]?.enabled && post.platforms[p].status !== 'done');
   return !!(post.coverPath && post.coverInVideo && needs && !(post.coverVideoPath && fs.existsSync(post.coverVideoPath)));
 }
 function ensureCoverVideo(id) {
@@ -69,7 +69,7 @@ async function processPost(id) {
           store.updatePlatform(id, name, { status: 'uploading', error: null, progress: 'Mulai…' });
           try {
             const onProgress = (msg) => store.updatePlatform(id, name, { progress: msg });
-            if (name !== 'youtube' && needsCoverVideo(store.getPost(id))) {
+            if (needsCoverVideo(store.getPost(id))) {
               onProgress('Menyisipkan cover ke video…');
               await ensureCoverVideo(id);
             }

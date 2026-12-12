@@ -113,7 +113,8 @@ function buildMeta(post) {
 
 async function upload(post, onProgress) {
   const token = await accessToken();
-  const size = fs.statSync(post.filePath).size;
+  const videoPath = [post.coverVideoPath, post.filePath].find((p) => p && fs.existsSync(p));
+  const size = fs.statSync(videoPath).size;
 
   onProgress('Menyiapkan unggahan…');
   const { res } = await request(
@@ -136,7 +137,7 @@ async function upload(post, onProgress) {
   const { body } = await request(location, {
     method: 'PUT',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'video/*', 'Content-Length': String(size) },
-    body: fs.readFileSync(post.filePath),
+    body: fs.readFileSync(videoPath),
   });
 
   const result = { id: body.id, url: `https://youtube.com/shorts/${body.id}` };

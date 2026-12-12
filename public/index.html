@@ -7,7 +7,7 @@
   <meta name="description" content="Unggah satu video ke YouTube Shorts, Instagram Reels dan TikTok, langsung atau terjadwal." />
   <link rel="preconnect" href="https://api.fontshare.com" />
   <link href="https://api.fontshare.com/v2/css?f[]=chillax@500,600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=10" />
+  <link rel="stylesheet" href="style.css?v=12" />
 </head>
 <body>
   <header>
@@ -33,6 +33,11 @@
       <path class="soil" d="M0 140 C120 136 220 144 360 139 S640 135 780 141 S1080 145 1220 138 S1380 137 1440 141 V160 H0Z"/>
     </svg>
   </div>
+
+  <dialog class="detail" id="postDialog" aria-labelledby="detailTitle">
+    <div id="postDetail"></div>
+    <form method="dialog"><button class="btn">Tutup</button></form>
+  </dialog>
 
   <div id="toast"></div>
 
@@ -263,6 +268,6 @@
     </section>
   </main>
 
-  <script src="app.js?v=9"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>
